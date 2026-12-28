@@ -38,14 +38,14 @@ It gives guidance only. It does not certify that a system is compliant, and it d
 
 ```mermaid
 flowchart TD
-    A[Description and region] --> B[Pick out the facts]
-    B --> C{Something important missing?}
-    C -- yes --> D[Ask the user]
+    A["Description and region"] --> B["Pick out the facts"]
+    B --> C{"Something important missing?"}
+    C -->|yes| D["Ask the user"]
+    C -->|no| E["Search only the documents of that region"]
     D --> E
-    C -- no --> E[Search only that region's documents]
-    E --> F[AI compares facts with the rules]
-    F --> G[Check every source and quote]
-    G --> H[Report]
+    E --> F["AI compares facts with the rules"]
+    F --> G["Check every source and quote"]
+    G --> H["Report"]
 ```
 
 1. The company writes a description and picks the region.
