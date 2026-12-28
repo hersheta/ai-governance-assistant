@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Governance Assistant</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .6rem; }
+  button { font: inherit; padding: .5rem 1.4rem; margin-top: .8rem; cursor: pointer; }
+  fieldset { border: 0; padding: 0; margin: .8rem 0 0; }
+  fieldset label { margin-right: 1.2rem; }
+  .card { border: 1px solid #8886; border-radius: 8px; padding: 0 1rem; margin: .8rem 0; }
+  .tag { font-size: .8rem; border: 1px solid; border-radius: 999px; padding: .1rem .6rem; margin-right: .5rem; }
+  button.small { font-size: .8rem; padding: .1rem .7rem; margin: 0 0 0 .5rem; }
+  .applies { color: #d97706; } .no { color: #16a34a; } .unsure { color: #888; }
+  blockquote { margin: .5rem 0; padding-left: .8rem; border-left: 3px solid #8886; }
+  #message { font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>AI Governance Assistant</h1>
+<p>Describe the AI system you are building. You get the rules that likely apply, with a source for each point.</p>
+<p><small>This is guidance only. It does not certify compliance or replace a legal expert.</small></p>
+
+<form id="ask">
+  <label for="description"><strong>Your AI system</strong></label>
+  <textarea id="description" rows="6" required
+    placeholder="What it does, what data it uses, who it affects, and who makes the final decision"></textarea>
+  <fieldset id="regions"><legend>Where will you launch it?</legend></fieldset>
+  <button>Check</button>
+</form>
+
+<form id="follow" hidden>
+  <h2>A few questions first</h2>
+  <ul id="questions"></ul>
+  <textarea id="answers" rows="4" placeholder="Answer here, or leave empty to skip"></textarea>
+  <button>Continue</button>
+</form>
+
+<p id="message" role="status"></p>
+<p id="removed"></p>
+<div id="result"></div>
+
+<h2 id="pasttitle" hidden>Past checks</h2>
+<ul id="past"></ul>
+
+<script>
+const $ = id => document.getElementById(id);
+const names = {};
+let checkId;
+
+// text is always added as text, never as HTML, so nothing typed or written by the AI can run
+function add(parent, tag, text, className) {
+  const node = parent.appendChild(document.createElement(tag));
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+async function call(url, body) {
+  const options = body && {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)};
+  const response = await fetch(url, options);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong.");
+  return data;
+}
+
+async function send(url, body) {
+  const buttons = document.querySelectorAll("button");
+  buttons.forEach(b => b.disabled = true);
+  $("result").replaceChildren();
+  $("removed").textContent = "";
+  $("message").textContent = "Working. This can take a few minutes…";
+  try {
+    show(await call(url, body));
+    $("message").textContent = "";
+    await loadPast();
+  } catch (error) {
+    $("message").textContent = error.message;
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
+}
+
+function show(data) {
+  $("follow").hidden = data.status !== "questions";
+  $("removed").textContent = data.removed?.length ? "Removed before anything was sent to the AI: " + data.removed.join(", ") + "." : "";
+  if (data.status === "questions") {
+    checkId = data.id;
+    $("questions").replaceChildren();
+    data.questions.forEach(q => add($("questions"), "li", q));
+    $("answers").value = "";
+    return;
+  }
+  for (const [region, report] of Object.entries(data.reports)) showRegion(names[region], report);
+}
+
+function showRegion(name, report) {
+  const box = add($("result"), "section");
+  add(box, "h2", name);
+  const risk = report.risk;
+  add(box, "p", "Likely risk level: " + risk.level + (risk.section ? ` (${risk.document}, ${risk.section})` : ""));
+
+  add(box, "h3", "To do");
+  if (report.todo.length) {
+    const list = add(box, "ul");
+    report.todo.forEach(t => add(list, "li", `${t.action} (${t.document}, ${t.section})`));
+  } else {
+    add(box, "p", "No to-do item has a proven source yet.");
+  }
+
+  add(box, "h3", "Rules");
+  const colours = {"Applies": "applies", "Does not apply": "no", "Not sure": "unsure"};
+  for (const p of report.points) {
+    const card = add(box, "div", "", "card");
+    const head = add(card, "p");
+    add(head, "span", p.verdict, "tag " + colours[p.verdict]);
+    add(head, "strong", p.rule);
+    if (p.section) {
+      add(card, "div", `${p.document}, ${p.section} · ${p.type === "law" ? "Law" : "Guidance, not a law"}`);
+      add(card, "blockquote", p.quote);
+    }
+    if (p.reason) add(card, "p", p.reason);
+    if (p.note) add(card, "p", "No proven source was found for this point.");
+  }
+}
+
+async function loadPast() {
+  const list = await call("/checks");
+  $("past").replaceChildren();
+  $("pasttitle").hidden = !list.length;
+  for (const item of list) {
+    const row = add($("past"), "li");
+    add(row, "span", `${new Date(item.created).toLocaleString()} · ${item.summary}…`);
+    add(row, "button", "Open", "small").onclick = async () => {
+      const data = await call(`/checks/${item.id}`);
+      $("description").value = data.description;
+      document.querySelectorAll("#regions input").forEach(box => box.checked = data.regions.includes(box.value));
+      $("result").replaceChildren();
+      $("message").textContent = "";
+      show(data);
+    };
+    add(row, "button", "Delete", "small").onclick = async () => {
+      if (!confirm("Delete this check for good?")) return;
+      await fetch(`/checks/${item.id}`, {method: "DELETE"});
+      $("result").replaceChildren();
+      await loadPast();
+    };
+  }
+}
+
+call("/regions").then(list => list.forEach(region => {
+  names[region.id] = region.name;
+  const label = add($("regions"), "label");
+  const box = add(label, "input");
+  box.type = "checkbox";
+  box.value = region.id;
+  box.checked = true;
+  label.append(" " + region.name);
+})).then(loadPast);
+
+$("ask").onsubmit = event => {
+  event.preventDefault();
+  $("follow").hidden = true;
+  const regions = [...document.querySelectorAll("#regions input:checked")].map(box => box.value);
+  send("/checks", {description: $("description").value, regions});
+};
+
+$("follow").onsubmit = event => {
+  event.preventDefault();
+  send(`/checks/${checkId}/answers`, {answers: $("answers").value});
+};
+</script>
+</body>
+</html>

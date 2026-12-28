@@ -1,0 +1,11 @@
+pypdf
+psycopg[binary]
+pgvector
+python-dotenv
+pyyaml
+sentence-transformers
+ragas
+langgraph
+fastapi
+uvicorn
+langgraph-checkpoint-postgres

@@ -1,0 +1,20 @@
+region: India
+documents:
+  - name: India AI Governance Guidelines
+    file: data/raw/india_ai_guidelines.pdf
+    type: guidance
+    version_date: 2025-11-05
+    source: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc2025115685601.pdf
+    split:
+      start_page: 14  # skip the cover and summary pages
+      headings:  # the part in brackets becomes the section name; a page number may be stuck in front
+        - '^\d*(Part \d: (?:Key Principles|Issues|Action Plan|Practical Guidelines).*)$'
+        - '^(\d\.\d +[A-Z].*)$'
+        - '^\d*(Annexure \d ?:.*)$'
+      stop:
+        - '^\d*(Annexures|References)$'
+      drop:
+        - '^India AI Governance Guidelines$'
+        - '^\d+$'
+    always_check:  # every system is checked against these, whatever search finds
+      - "Part 1: Key Principles"

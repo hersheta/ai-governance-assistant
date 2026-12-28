@@ -1,0 +1,16 @@
+# Each case: a question, its region folder, and the sections search should return.
+- region: eu
+  question: We are building an AI tool that helps HR teams shortlist job candidates.
+  expect: [ANNEX III, Article 6]
+- region: eu
+  question: Our chatbot talks to customers. Must we tell them it is an AI?
+  expect: [Article 50]
+- region: eu
+  question: We score people based on their social behaviour and limit services for low scores.
+  expect: [Article 5]
+- region: india
+  question: How should we report an incident where our AI system caused harm?
+  expect: [2.4 Risk Mitigation]
+- region: india
+  question: How can users complain if our AI system treats them unfairly?
+  expect: [2.5 Accountability]

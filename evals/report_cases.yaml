@@ -1,0 +1,32 @@
+# Sample systems and what a good report should say.
+# risk: any of these levels is accepted. applies: sections that need an "Applies" point.
+- name: hiring tool, EU
+  region: eu
+  description: >
+    We are building an AI tool that helps HR teams shortlist job candidates. It reads resumes, gives each
+    candidate a score, and suggests the top 10. It uses names, education and work history. A recruiter
+    makes the final decision.
+  risk: [High]
+  applies: [ANNEX III, Article 6]
+- name: customer chatbot, EU
+  region: eu
+  description: >
+    We are building an AI chatbot that talks directly with our customers and answers questions about
+    their orders. It uses their order history.
+  risk: [Not high, Not sure]
+  applies: [Article 50]
+- name: social scoring, EU
+  region: eu
+  description: >
+    We are building an AI system that tracks people's social behaviour in everyday life over many months,
+    gives each person a score, and limits their access to unrelated services when the score is low.
+  risk: [Prohibited]
+  applies: [Article 5]
+- name: hiring tool, India
+  region: india
+  description: >
+    We are building an AI tool that helps HR teams shortlist job candidates. It reads resumes, gives each
+    candidate a score, and suggests the top 10. It uses names, education and work history. A recruiter
+    makes the final decision.
+  risk: [Not sure]  # the India guidelines do not define risk levels
+  applies: ["Part 1: Key Principles"]

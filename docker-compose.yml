@@ -1,0 +1,17 @@
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: governance
+      POSTGRES_PASSWORD: local_only
+      POSTGRES_DB: governance
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "governance"]
+      interval: 2s
+      retries: 30
+    volumes:
+      - db_data:/var/lib/postgresql
+volumes:
+  db_data:

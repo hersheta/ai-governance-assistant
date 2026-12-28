@@ -1,0 +1,24 @@
+region: EU
+documents:
+  - name: EU AI Act
+    file: data/raw/eu_ai_act.pdf
+    type: law
+    version_date: 2026-07-27
+    source: https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng/pdf
+    # EUR-Lex blocks scripts, so the file comes from the EU Publications Office service
+    download: http://publications.europa.eu/resource/celex/02024R1689-20260727
+    download_type: application/pdf;type=pdfa2a
+    split:
+      headings:  # the part in brackets becomes the section name
+        - '^(Article \d+[a-z]?)$'
+        - '^(ANNEX [IVX]+[a-z]?)$'
+      stop:      # chapter titles are not part of the article before them
+        - '^(CHAPTER [IVX]+|SECTION \d+)$'
+      drop:      # page headers and amendment marks
+        - '^02024R1689 '
+        - '^▼'
+    always_check:  # every system is checked against these, whatever search finds
+      - Article 5    # banned uses
+      - Article 6    # when a system is high-risk
+      - ANNEX III    # list of high-risk uses
+      - Article 50   # telling people they are dealing with AI
