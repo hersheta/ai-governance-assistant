@@ -1,5 +1,18 @@
 # AI Governance Assistant
 
+Describe an AI system, pick India, the EU or both, and get a plain report: the likely risk level, the rules that may apply and what to do next, each with the document name and section.
+
+A learning project and working prototype. It runs on a local computer and is not legal advice.
+
+**What is inside**
+
+- **RAG:** searches public documents (the EU AI Act and India's AI Governance Guidelines) stored in Postgres with pgvector
+- **Memory:** a paused check waits for your answers, and finished reports are saved
+- **Guardrails:** common private data, such as emails and phone numbers, is removed before the AI sees the text, and each quote is checked against the source
+- **Evaluation:** sample cases and Ragas scores
+
+**Built with:** Python, LangGraph, FastAPI, Postgres, pgvector, sentence-transformers, Ragas
+
 ## Use case
 
 A company describes the AI system it is building for India, the EU, or both.
@@ -22,6 +35,18 @@ It gives guidance only. It does not certify that a system is compliant, and it d
 - The document and section behind every point
 
 ## How it works
+
+```mermaid
+flowchart TD
+    A[Description and region] --> B[Pick out the facts]
+    B --> C{Something important missing?}
+    C -- yes --> D[Ask the user]
+    D --> E
+    C -- no --> E[Search only that region's documents]
+    E --> F[AI compares facts with the rules]
+    F --> G[Check every source and quote]
+    G --> H[Report]
+```
 
 1. The company writes a description and picks the region.
 2. The LLM picks out the facts: purpose, data, users, region.
