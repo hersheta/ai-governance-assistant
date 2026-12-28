@@ -92,7 +92,8 @@ Use public documents only.
 
 ## Run it
 
-1. Sign in to the AI model once: `codex login` (uses your ChatGPT plan; for testing on your own computer only).
+1. Install Codex once: `curl -fsSL https://chatgpt.com/codex/install.sh | sh`, then sign in with `codex login`
+   (uses your ChatGPT plan; for testing on your own computer only).
 2. Load the documents: `.venv/bin/python -m src.ingest.store`
 3. Start the app: `.venv/bin/python -m uvicorn src.api.app:app --port 8000`
 4. Open http://127.0.0.1:8000
