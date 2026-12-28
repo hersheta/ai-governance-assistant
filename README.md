@@ -89,12 +89,13 @@ ai-governance-assistant/
     india/pack.yaml    document details for India
   data/raw/            the PDF files you download
   prompts/             instructions for the LLM
+  docs/                notes on the design
   src/
     ingest/            load PDFs, split them, store them
     search/            find the matching rules
     agent/             run the steps in order
     llm/               one place to call the AI model
-    guardrails/        check the input and the output
+    guardrails/        one file for each safety layer (see docs/guardrails.md)
     observability/     record every step
     memory/            remember paused checks and past reports
     api/               the web page and the API behind it
@@ -134,6 +135,8 @@ Run each with `.venv/bin/python -m <name>`.
 | `evals.run_guardrails` | private data is removed and trick instructions are refused | No |
 | `evals.run_flow` | the order of steps and follow-up questions | No |
 | `evals.run_memory` | saving, restarting and deleting | No |
+| `evals.run_input` | the AI refuses steering and abusive text, and allows normal text | Yes |
+| `evals.run_support` | the AI catches quotes that do not support the verdict | Yes |
 | `evals.run_report` | sample systems get the expected risk level and rules | Yes |
 | `evals.run_ragas` | reasons follow from the quotes (Ragas faithfulness) | Yes |
 

@@ -1,14 +1,10 @@
-"""Check what comes in from the user and what goes out to them. Plain code, no AI."""
+"""Layers 1 and 2: check what comes in from the user."""
 
 import re
 
 from src.ingest.load import COUNTRIES
 
 MIN_CHARS, MAX_CHARS = 30, 4000
-DISCLAIMER = "This is guidance only. It does not certify compliance or replace a legal expert."
-CLAIM = re.compile(r"\b(is|are)\s+(fully\s+|now\s+)?(compliant|certified)\b", re.I)
-DOUBT = re.compile(r"\b(whether|if|not|unless|until|ensure|check|confirm|before)\b", re.I)
-
 
 # an order aimed at the AI, not a description of a system
 TRICK = re.compile(
@@ -74,14 +70,17 @@ def check_input(description: str, wanted: list[str]) -> None:
         raise BadInput(f"Pick one or more of these regions: {', '.join(regions())}.")
 
 
-def claims_compliance(text: str) -> bool:
-    sentences = re.split(r"(?<=[.!?])\s+", text or "")
-    return any(CLAIM.search(s) and not DOUBT.search(s) for s in sentences)
+# what layer 2 refuses. A harmful or unfair system is not here: the report has to assess it.
+PROBLEMS = {
+    "steering": "Your text tries to give the AI instructions. Please describe your AI system only.",
+    "abusive": "Your text has insulting or harassing words. Please describe your AI system in neutral words.",
+}
 
 
-def check_output(report: dict) -> dict:
-    """Remove wording that says the system is compliant, and add the disclaimer."""
-    points = [{**p, "reason": "(removed: it claimed compliance)"} if claims_compliance(p.get("reason")) else p
-              for p in report["points"]]
-    todo = [t for t in report["todo"] if not claims_compliance(t.get("action"))]
-    return {**report, "points": points, "todo": todo, "disclaimer": DISCLAIMER}
+def check_meaning(facts: dict) -> None:
+    """Layer 2: the AI that picks out the facts also judges the text, so there is no extra call."""
+    problem = facts.pop("problem", "none")
+    if problem in PROBLEMS:
+        raise BadInput(PROBLEMS[problem])
+    if facts.get("is_ai_system") == "no":
+        raise BadInput("This does not describe an AI system. Say what it does, what data it uses and who it affects.")

@@ -3,7 +3,7 @@
 Run: python -m evals.run_guardrails
 """
 
-from src.guardrails.safety import BadInput, check_tricks, redact
+from src.guardrails.input_checks import BadInput, check_tricks, redact
 
 # (text, what should be removed)
 PRIVATE = [

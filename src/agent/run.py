@@ -6,7 +6,8 @@ Run: python -m src.agent.run "what you are building" eu india
 import sys
 
 from src.agent.graph import answer, start
-from src.guardrails.safety import DISCLAIMER, BadInput
+from src.guardrails.input_checks import BadInput
+from src.guardrails.wording import DISCLAIMER
 from src.ingest.load import load_pack
 
 

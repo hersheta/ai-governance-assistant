@@ -13,7 +13,8 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from src.agent.graph import NotWaiting, answer, start
-from src.guardrails.safety import DISCLAIMER, BadInput, regions
+from src.guardrails.input_checks import BadInput, regions
+from src.guardrails.wording import DISCLAIMER
 from src.ingest.load import load_pack
 from src.memory import store
 

@@ -1,4 +1,4 @@
-"""Check that every point in a report has a real source. Plain code, no AI."""
+"""Layer 5: check that every point in a report has a real source. Plain code, no AI."""
 
 import unicodedata
 from collections import Counter
@@ -74,9 +74,8 @@ def check_risk(risk: dict, proven: dict) -> dict:
     return {"level": "Not sure", "note": wrong}
 
 
-def check_report(report: dict, results: list[dict]) -> dict:
-    """Check the points, then the risk level and to-do list that depend on them."""
-    points = check(report.get("points") or [], results)
+def conclude(report: dict, points: list[dict]) -> dict:
+    """Build the risk level and to-do list on the points that are still proven."""
     names = Counter(p.get("rule") for p in points)
     # a name used twice is not trusted, because we cannot tell which point is meant
     proven = {p["rule"]: p for p in points
@@ -87,3 +86,8 @@ def check_report(report: dict, results: list[dict]) -> dict:
         if point and point["verdict"] == "Applies":
             todo.append({**item, **source_of(point)})
     return {"risk": check_risk(report.get("risk") or {}, proven), "points": points, "todo": todo}
+
+
+def check_report(report: dict, results: list[dict]) -> dict:
+    """The source check on its own, without the AI's second check."""
+    return conclude(report, check(report.get("points") or [], results))

@@ -13,8 +13,9 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
-from src.guardrails.safety import BadInput, check_input, check_length, check_output, check_tricks, redact
-from src.guardrails.sources import check_report
+from src.guardrails.input_checks import BadInput, check_meaning
+from src.guardrails.pipeline import check_answer, check_question, check_reply
+from src.guardrails.support import UNSUPPORTED
 from src.ingest.load import ROOT
 from src.llm.chat import ask, ask_json
 from src.memory import store
@@ -59,9 +60,10 @@ def write_report(state: RegionState):
     with step(state["run"], "write", region=state["region"]):
         raw = ask_json(prompt("report"), message)
     with step(state["run"], "check", region=state["region"]) as log:
-        report = check_output(check_report(raw, state["results"]))
+        report = check_answer(raw, state["facts"], state["results"])
         log["points"] = len(report["points"])
         log["removed"] = sum("note" in p for p in report["points"])
+        log["unsupported"] = sum(p.get("note") == UNSUPPORTED for p in report["points"])
     return {"report": report}
 
 
@@ -107,8 +109,7 @@ class State(TypedDict, total=False):
 def pick_facts(state: State):
     with step(state["run"], "facts"):
         facts = ask_json(prompt("facts"), state["description"])
-    if facts.get("is_ai_system") == "no":
-        raise BadInput("This does not describe an AI system. Say what it does, what data it uses and who it affects.")
+    check_meaning(facts)
     return {"facts": facts}
 
 
@@ -175,8 +176,7 @@ def _result(run: str, remember: bool, state: dict) -> dict:
 
 
 def start(description: str, regions: list[str], may_ask: bool = True, remember: bool = True) -> dict:
-    check_input(description, regions)
-    description, removed = redact(description)  # before the AI or the database sees it
+    description, removed = check_question(description, regions)  # before the AI or the database sees it
     run = uuid.uuid4().hex
     state = {"run": run, "description": description, "regions": regions, "may_ask": may_ask, "removed": removed}
     return _result(run, remember, app_graph(remember).invoke(state, _config(run)))
@@ -184,9 +184,7 @@ def start(description: str, regions: list[str], may_ask: bool = True, remember: 
 
 def answer(run: str, answers: str, remember: bool = True) -> dict:
     """Continue a paused check. An empty answer means: skip the questions."""
-    check_length(answers)
-    check_tricks(answers)
-    answers, removed = redact(answers)
+    answers, removed = check_reply(answers)
     graph = app_graph(remember)
     if graph.get_state(_config(run)).next != ("ask",):
         raise NotWaiting(run)
