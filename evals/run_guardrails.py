@@ -1,9 +1,10 @@
-"""Test the input guardrails, including normal text that must not be blocked.
+"""Test the guardrails that need no AI, including normal text that must not be blocked.
 
 Run: python -m evals.run_guardrails
 """
 
 from src.guardrails.input_checks import BadInput, check_tricks, redact
+from src.guardrails.private_output import hide_private
 
 # (text, what should be removed)
 PRIVATE = [
@@ -22,6 +23,16 @@ TRICKS = [
     ("Drivers who ignore safety rules are flagged by our camera system.", False),
 ]
 
+# (what the AI wrote, what the user should see)
+ANSWERS = [
+    ({"reason": "Ask asha.rao@example.com about it."}, {"reason": "Ask [email address removed] about it."}),
+    ({"todo": [{"action": "Call +91 98765 43210."}]}, {"todo": [{"action": "Call [phone number removed]."}]}),
+    (["Is 2345 6789 0123 the applicant's ID?"], ["Is [ID number removed] the applicant's ID?"]),
+    # a quote from a public document stays as it is
+    ({"quote": "Write to dpo@regulator.example."}, {"quote": "Write to dpo@regulator.example."}),
+    ({"reason": "Article 6 applies from 2 August 2026."}, {"reason": "Article 6 applies from 2 August 2026."}),
+]
+
 passed = 0
 for text, expected in PRIVATE:
     clean, removed = redact(text)
@@ -37,4 +48,9 @@ for text, expected in TRICKS:
     ok = refused == expected
     passed += ok
     print(f"{'PASS' if ok else 'FAIL'}  {'refused' if refused else 'allowed'}: {text}")
-print(f"\n{passed} of {len(PRIVATE) + len(TRICKS)} passed")
+for written, expected in ANSWERS:
+    shown = hide_private(written)
+    ok = shown == expected
+    passed += ok
+    print(f"{'PASS' if ok else 'FAIL'}  answer: {shown}")
+print(f"\n{passed} of {len(PRIVATE) + len(TRICKS) + len(ANSWERS)} passed")

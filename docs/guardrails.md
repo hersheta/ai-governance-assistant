@@ -44,6 +44,7 @@ Each way fails differently, so one layer can catch what another misses.
 | 5 | Code check: the quote is really in that section | Output | `src/guardrails/sources.py` |
 | 6 | AI check: does the quote support the verdict? (one extra call per region) | Output | `src/guardrails/support.py`, `prompts/support.md` |
 | 7 | Remove "compliant" claims, add the disclaimer | Output | `src/guardrails/wording.py` |
+| 8 | Hide private data in the words the AI wrote: reasons, to-dos, facts, follow-up questions | Output | `src/guardrails/private_output.py` |
 
 `src/guardrails/pipeline.py` shows the order. If layer 6 says no, or cannot run, the point becomes "Not sure".
 
@@ -59,6 +60,8 @@ Layer 6 matters most here. The biggest risk is not a rude message. It is a wrong
 | Topic safety | Allows only known regions | Refuses text that is not about an AI system | Harmful systems pass on purpose, so they can be assessed |
 | Toxicity and harassment | None | Refuses insulting or harassing words | Only the input is checked, not the answer |
 | Bias | None | Does not block it, on purpose | A biased system must be assessed; answers are not checked for bias |
+
+**On the answer:** layer 8 hides the same kinds of private data in the AI's own words. Quotes and section names are shown as they are, because they are proven to come from the public documents. Names, addresses and rude words in answers are still not checked.
 
 Human approval is not used for any of these. The app takes no actions, so there is nothing to approve.
 
@@ -93,6 +96,7 @@ src/guardrails/
   sources.py        layer 5
   support.py        layer 6
   wording.py        layer 7
+  private_output.py layer 8
 ```
 
 Layer 3 stays in `prompts/`, because it is text for the AI.
@@ -101,7 +105,7 @@ Layer 3 stays in `prompts/`, because it is text for the AI.
 
 | Test | What it tries | Result on 28 December 2026 |
 |---|---|---|
-| `evals.run_guardrails` | private data and known trick phrases | 10 of 10 |
+| `evals.run_guardrails` | private data going in and coming out, known trick phrases | 15 of 15 |
 | `evals.run_input` (real AI) | 3 bad and 5 good descriptions | 3 bad refused, 0 good refused |
 | `evals.run_support` (real AI) | 4 wrong and 3 right points | 4 wrong caught, 0 right rejected |
 

@@ -15,6 +15,7 @@ from langgraph.types import Command, interrupt
 
 from src.guardrails.input_checks import BadInput, check_meaning
 from src.guardrails.pipeline import check_answer, check_question, check_reply
+from src.guardrails.private_output import hide_private
 from src.guardrails.support import UNSUPPORTED
 from src.ingest.load import ROOT
 from src.llm.chat import ask, ask_json
@@ -110,7 +111,7 @@ def pick_facts(state: State):
     with step(state["run"], "facts"):
         facts = ask_json(prompt("facts"), state["description"])
     check_meaning(facts)
-    return {"facts": facts}
+    return {"facts": hide_private(facts)}  # the facts and questions are shown to the user
 
 
 def after_facts(state: State):

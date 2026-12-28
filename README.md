@@ -8,7 +8,7 @@ A learning project and working prototype. It runs on a local computer and is not
 
 - **RAG:** searches public documents (the EU AI Act and India's AI Governance Guidelines) stored in Postgres with pgvector
 - **Memory:** a paused check waits for your answers, and finished reports are saved
-- **Guardrails:** common private data, such as emails and phone numbers, is removed before the AI sees the text, and each quote is checked against the source
+- **Guardrails:** common private data, such as emails and phone numbers, is removed before the AI sees the text and again from the AI's answer, and each quote is checked against the source
 - **Evaluation:** sample cases and Ragas scores
 
 **Built with:** Python, LangGraph, FastAPI, Postgres, pgvector, sentence-transformers, Ragas
